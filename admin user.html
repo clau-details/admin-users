@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Admin · Tienda</title>
+<style>
+  :root {
+    --bg: #eaf3fb;
+    --bg-2: #dcecf8;
+    --panel: #ffffff;
+    --panel-2: #f4f9fd;
+    --border: #cfe2f0;
+    --text: #0f2a3d;
+    --muted: #5f7a8f;
+    --accent: #2f9be8;
+    --accent-2: #5cb6f0;
+    --accent-soft: #e3f1fb;
+    --accent-text: #0d6fb8;
+    --green: #1eaf74;
+    --yellow: #e0a100;
+    --red: #e5464f;
+    --blue: #2f9be8;
+    --radius: 12px;
+    --shadow: 0 8px 28px rgba(20,60,90,.12);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; color: inherit; }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(135deg, #2f9be8, #5cb6f0);
+    color: #fff;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 12px rgba(20,80,120,.18);
+  }
+  .topbar .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(255,255,255,.22);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .95rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.35);
+  }
+  .topbar h1 {
+    margin: 0; font-size: 1rem; font-weight: 700;
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .topbar .btn-refresh {
+    padding: 7px 12px;
+    background: rgba(255,255,255,.22);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 8px;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+  .topbar .btn-refresh:active { background: rgba(255,255,255,.32); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    position: sticky; top: 62px; z-index: 19;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px -2px var(--accent);
+  }
+  .tab:active { transform: scale(.96); }
+
+  .content { padding: 16px; max-width: 1200px; margin: 0 auto; }
+  .panel-section { display: none; }
+  .panel-section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(20,80,120,.06);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: .95rem;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--accent-text);
+  }
+  .card h2 .ico { color: var(--accent); }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(5, 1fr); } }
+  .stat-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(20,80,120,.06);
+  }
+  .stat-box .label {
+    font-size: .72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  .stat-box .value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .stat-box.accent {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #eaf5fc, #f4f9fd);
+  }
+  .stat-box.accent .value { color: var(--accent-text); }
+
+  .list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+  }
+  .list-row:last-child { border-bottom: none; }
+  .list-row .k { color: var(--muted); }
+  .list-row .v {
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+  }
+
+  /* TABLA */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .filters input, .filters select {
+    flex: 1 1 160px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    min-width: 0;
+  }
+  .filters input:focus, .filters select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,155,232,.15); }
+
+  .table-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: 0 2px 8px rgba(20,80,120,.06);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .82rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background .12s; }
+  tbody tr:hover { background: var(--accent-soft); }
+  tbody tr.no-click { cursor: default; }
+  tbody tr.no-click:hover { background: transparent; }
+
+  .avatar-mini {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent-text);
+    font-weight: 700;
+    font-size: .82rem;
+    flex-shrink: 0;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-mini {
+    width: 42px; height: 42px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--panel-2);
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .thumb-mini img { width: 100%; height: 100%; object-fit: cover; }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  .user-cell .meta { min-width: 0; }
+  .user-cell .meta .n { font-weight: 600; }
+  .user-cell .meta .t { font-size: .7rem; color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+  }
+  .badge.ok { background: rgba(30,175,116,.14); color: var(--green); }
+  .badge.banned { background: rgba(229,70,79,.12); color: var(--red); }
+
+  .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 600;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: background .12s;
+    white-space: nowrap;
+  }
+  .btn-sm:active { background: var(--accent-soft); }
+  .btn-sm.danger { color: var(--red); border-color: rgba(229,70,79,.3); }
+  .btn-sm.success { color: var(--green); border-color: rgba(30,175,116,.3); }
+  .btn-sm.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+  .empty {
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  .loading {
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+
+  /* MODAL BASE */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 150;
+    background: rgba(15,42,61,.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 480px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(20,60,90,.25);
+    max-height: 90dvh;
+    overflow-y: auto;
+    animation: modalIn .22s cubic-bezier(.2,0,.2,1);
+    position: relative;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(20px) scale(.97); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.9);
+    color: var(--text);
+    font-size: .95rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    z-index: 5;
+  }
+  .modal-close:active { background: #fff; }
+
+  /* MODAL CLIENTE */
+  .cli-modal-hero {
+    background: linear-gradient(135deg, #2f9be8, #5cb6f0);
+    padding: 24px 20px 18px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px;
+    border-radius: 16px 16px 0 0;
+    color: #fff;
+  }
+  .cli-avatar-big {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255,255,255,.25);
+    border: 4px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+    flex-shrink: 0;
+  }
+  .cli-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
+  .cli-modal-hero h3 {
+    margin: 4px 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .cli-modal-hero .apodo {
+    font-size: .85rem;
+    opacity: .92;
+  }
+  .cli-modal-hero .badge {
+    background: rgba(255,255,255,.25);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.4);
+  }
+  .cli-modal-body {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .info-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: var(--muted); font-size: .8rem; }
+  .info-row .v { font-weight: 600; text-align: right; }
+  .modal-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .modal-actions-grid button {
+    padding: 12px;
+    border-radius: 10px;
+    font-size: .85rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    transition: all .15s;
+  }
+  .modal-actions-grid button:active { transform: scale(.97); }
+  .modal-actions-grid .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .modal-actions-grid .danger { color: var(--red); border-color: rgba(229,70,79,.35); background: rgba(229,70,79,.05); }
+  .modal-actions-grid .success { color: var(--green); border-color: rgba(30,175,116,.35); background: rgba(30,175,116,.05); }
+  .modal-actions-grid .full { grid-column: 1 / -1; }
+
+  /* MODAL PRODUCTO */
+  .prod-modal-img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    max-height: 280px;
+    background: var(--panel-2);
+    overflow: hidden;
+    border-radius: 16px 16px 0 0;
+  }
+  .prod-modal-img img { width: 100%; height: 100%; object-fit: cover; }
+  .prod-modal-body {
+    padding: 18px 20px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .prod-modal-body h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .prod-modal-body .price {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+  .prod-modal-body .price .s { font-size: .9rem; color: var(--muted); font-weight: 600; margin-left: 3px; }
+  .prod-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .prod-stat {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .prod-stat .n {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--accent-text);
+    line-height: 1;
+  }
+  .prod-stat .l {
+    font-size: .68rem;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+  }
+  .reacciones-title {
+    font-size: .78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .reacciones-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .reac-tile {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px;
+    padding: 10px 4px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all .15s;
+    cursor: pointer;
+  }
+  .reac-tile:active { transform: scale(.94); }
+  .reac-tile.activo {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .reac-tile .e { font-size: 1.4rem; line-height: 1; }
+  .reac-tile .c {
+    font-size: .78rem;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+  .reac-tile .t {
+    font-size: .56rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  /* MODAL REACCIONES USUARIOS */
+  .reac-users-modal .modal-body {
+    padding: 18px 20px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .reac-users-modal h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .reac-users-modal h3 .emoji { font-size: 1.5rem; }
+  .reac-users-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .reac-user-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .reac-user-row .meta { flex: 1; min-width: 0; }
+  .reac-user-row .meta .n { font-weight: 600; font-size: .88rem; }
+  .reac-user-row .meta .t { font-size: .72rem; color: var(--muted); }
+
+  /* MODAL EDITAR CLIENTE */
+  .edit-modal {
+    padding: 22px 20px;
+  }
+  .edit-modal h3 {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    color: var(--accent-text);
+  }
+  .edit-modal label {
+    display: block;
+    font-size: .75rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .edit-modal input {
+    width: 100%;
+    padding: 11px 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .edit-modal input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,155,232,.15); }
+  .modal-actions {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 700;
+  }
+  .modal-actions .cancel {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .modal-actions .save {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: #0f2a3d;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .85rem;
+    transition: transform .3s ease;
+    z-index: 300;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--red); }
+  .toast.success { background: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">A</div>
+  <h1>Panel de Administración</h1>
+  <button class="btn-refresh" id="btn-refresh">↻ Refrescar</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="dashboard">📊 Dashboard</button>
+  <button class="tab" data-tab="clientes">👥 Clientes</button>
+  <button class="tab" data-tab="productos">🏆 Productos</button>
+  <button class="tab" data-tab="comentarios">💬 Comentarios</button>
+</div>
+
+<div class="content">
+  <!-- DASHBOARD -->
+  <div class="panel-section active" id="tab-dashboard">
+    <div class="stats-grid" id="stats-cards">
+      <div class="stat-box"><div class="label">Cargando…</div><div class="value">—</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="ico">📅</span> Visitas por día (últimos 30)</h2>
+      <div id="visitas-dia" class="loading">Cargando…</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🗓️</span> Visitas por semana (últimas 12)</h2>
+      <div id="visitas-semana" class="loading">Cargando…</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">📈</span> Visitas por mes (últimos 12)</h2>
+      <div id="visitas-mes" class="loading">Cargando…</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">🔗</span> Páginas más visitadas</h2>
+      <div id="visitas-pagina" class="loading">Cargando…</div>
+    </div>
+    <div class="card">
+      <h2><span class="ico">👤</span> Clientes nuevos por día</h2>
+      <div id="clientes-dia" class="loading">Cargando…</div>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div class="panel-section" id="tab-clientes">
+    <div class="filters">
+      <input type="search" id="filtro-clientes" placeholder="Buscar por nombre, apodo o teléfono…">
+      <select id="filtro-estado">
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="banned">Baneados</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Teléfono</th>
+            <th>Registro</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-clientes">
+          <tr class="no-click"><td colspan="4" class="loading">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PRODUCTOS -->
+  <div class="panel-section" id="tab-productos">
+    <div class="filters">
+      <input type="search" id="filtro-productos" placeholder="Buscar producto por nombre…">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Reacciones</th>
+            <th>Favoritos</th>
+            <th>Visitas</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-productos">
+          <tr class="no-click"><td colspan="5" class="loading">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COMENTARIOS -->
+  <div class="panel-section" id="tab-comentarios">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Autor</th>
+            <th>Comentario</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-comentarios">
+          <tr class="no-click"><td colspan="4" class="loading">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <button class="modal-close" data-close>✕</button>
+    <div class="cli-modal-hero" id="cli-hero"></div>
+    <div class="cli-modal-body" id="cli-body"></div>
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" id="modal-producto">
+  <div class="modal">
+    <button class="modal-close" data-close>✕</button>
+    <div class="prod-modal-img" id="prod-img"></div>
+    <div class="prod-modal-body" id="prod-body"></div>
+  </div>
+</div>
+
+<!-- MODAL REACCIONES (usuarios) -->
+<div class="modal-overlay" id="modal-reacciones">
+  <div class="modal reac-users-modal">
+    <button class="modal-close" data-close>✕</button>
+    <div class="modal-body" id="reac-users-body"></div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR CLIENTE -->
+<div class="modal-overlay" id="modal-editar">
+  <div class="modal edit-modal">
+    <button class="modal-close" data-close>✕</button>
+    <h3>Editar cliente</h3>
+    <label>Nombre completo</label>
+    <input type="text" id="edit-nombre">
+    <label>Apodo</label>
+    <input type="text" id="edit-apodo">
+    <label>Teléfono</label>
+    <input type="tel" id="edit-telefono">
+    <div class="modal-actions">
+      <button class="cancel" id="edit-cancel">Cancelar</button>
+      <button class="save" id="edit-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API_ADMIN = "https://admin-tienda.soyjhonydival.workers.dev";
+var clientes = [];
+var productos = [];
+var comentarios = [];
+var clienteAbierto = null;
+var productoAbierto = null;
+var editandoId = null;
+
+var TIPOS_REACCION = [
+  { id: "like", emoji: "👍", txt: "Me gusta" },
+  { id: "love", emoji: "❤️", txt: "Me encanta" },
+  { id: "funny", emoji: "😂", txt: "Me divierte" },
+  { id: "dislike", emoji: "👎", txt: "No me gusta" },
+  { id: "angry", emoji: "😡", txt: "Me molesta" },
+];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function fmtFecha(s) {
+  if (!s) return "—";
+  try {
+    var d = new Date(s.replace(" ", "T") + (s.indexOf("Z") === -1 ? "Z" : ""));
+    return d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
+  } catch (e) { return s; }
+}
+function toast(msg, tipo) {
+  var el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show " + (tipo || "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { el.className = "toast"; }, 2600);
+}
+function api(path, opts) {
+  opts = opts || {};
+  return fetch(API_ADMIN + path, {
+    method: opts.method || "GET",
+    headers: { "Content-Type": "application/json" },
+    body: opts.body,
+  }).then(function (res) {
+    return res.json().then(function (data) {
+      if (!res.ok) throw new Error(data.error || ("Error " + res.status));
+      return data;
+    });
+  });
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+document.querySelectorAll(".tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    var target = tab.getAttribute("data-tab");
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t === tab); });
+    document.querySelectorAll(".panel-section").forEach(function (s) {
+      s.classList.toggle("active", s.id === "tab-" + target);
+    });
+    if (target === "dashboard") cargarDashboard();
+    if (target === "clientes") cargarClientes();
+    if (target === "productos") cargarProductos();
+    if (target === "comentarios") cargarComentarios();
+  });
+});
+
+$("btn-refresh").addEventListener("click", function () {
+  var activa = document.querySelector(".tab.active").getAttribute("data-tab");
+  if (activa === "dashboard") cargarDashboard();
+  if (activa === "clientes") cargarClientes();
+  if (activa === "productos") cargarProductos();
+  if (activa === "comentarios") cargarComentarios();
+});
+
+/* ============================================================
+   MODALES: cierre genérico
+   ============================================================ */
+document.querySelectorAll(".modal-overlay").forEach(function (ov) {
+  ov.addEventListener("click", function (e) {
+    if (e.target === ov) cerrarTodosModales();
+  });
+});
+document.querySelectorAll("[data-close]").forEach(function (btn) {
+  btn.addEventListener("click", cerrarTodosModales);
+});
+function cerrarTodosModales() {
+  document.querySelectorAll(".modal-overlay").forEach(function (ov) { ov.classList.remove("show"); });
+  clienteAbierto = null;
+  productoAbierto = null;
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function cargarDashboard() {
+  api("/admin/estadisticas").then(function (stats) {
+    renderStatsCards(stats);
+    renderLista("visitas-dia", stats.visitas.porDia, "fecha");
+    renderLista("visitas-semana", stats.visitas.porSemana, "semana");
+    renderLista("visitas-mes", stats.visitas.porMes, "mes");
+    renderLista("visitas-pagina", stats.visitas.porPagina, "pagina");
+    renderLista("clientes-dia", stats.clientes.porDia, "dia");
+  }).catch(function (e) { toast(e.message, "error"); });
+}
+
+function renderStatsCards(stats) {
+  var v = stats.visitas;
+  var c = stats.clientes;
+  var co = stats.comentarios;
+  var cards = [
+    { label: "Visitas totales", value: v.total, accent: true },
+    { label: "Visitas hoy", value: v.hoy },
+    { label: "Clientes", value: c.total },
+    { label: "Baneados", value: c.baneados },
+    { label: "Comentarios", value: co.total },
+  ];
+  $("stats-cards").innerHTML = cards.map(function (x) {
+    return '<div class="stat-box' + (x.accent ? " accent" : "") + '">' +
+      '<div class="label">' + esc(x.label) + '</div>' +
+      '<div class="value">' + esc(x.value) + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderLista(elId, arr, key) {
+  var el = $(elId);
+  if (!arr || !arr.length) { el.innerHTML = '<div class="empty">Sin datos</div>'; return; }
+  el.innerHTML = arr.map(function (r) {
+    return '<div class="list-row"><span class="k">' + esc(r[key]) + '</span><span class="v">' + r.total + '</span></div>';
+  }).join("");
+}
+
+/* ============================================================
+   CLIENTES
+   ============================================================ */
+function cargarClientes() {
+  $("tabla-clientes").innerHTML = '<tr class="no-click"><td colspan="4" class="loading">Cargando…</td></tr>';
+  api("/admin/clientes").then(function (arr) {
+    clientes = arr || [];
+    renderClientes();
+  }).catch(function (e) {
+    $("tabla-clientes").innerHTML = '<tr class="no-click"><td colspan="4" class="empty" style="color:var(--red)">' + esc(e.message) + '</td></tr>';
+  });
+}
+
+function renderClientes() {
+  var q = ($("filtro-clientes").value || "").toLowerCase().trim();
+  var estado = $("filtro-estado").value;
+
+  var filtrados = clientes.filter(function (c) {
+    if (estado === "active" && c.baneado) return false;
+    if (estado === "banned" && !c.baneado) return false;
+    if (q) {
+      var texto = ((c.nombre || "") + " " + (c.apodo || "") + " " + c.telefono).toLowerCase();
+      if (texto.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  if (!filtrados.length) {
+    $("tabla-clientes").innerHTML = '<tr class="no-click"><td colspan="4" class="empty">No hay clientes</td></tr>';
+    return;
+  }
+
+  $("tabla-clientes").innerHTML = filtrados.map(function (c) {
+    var inicial = (c.nombre || "?").charAt(0).toUpperCase();
+    var avatar = c.foto_url ? '<img src="' + esc(c.foto_url) + '" alt="">' : inicial;
+    return '<tr data-cliente="' + c.id + '">' +
+      '<td><div class="user-cell"><div class="avatar-mini">' + avatar + '</div><div class="meta"><div class="n">' + esc(c.nombre) + (c.apodo ? ' <span style="color:var(--muted);font-weight:400">(' + esc(c.apodo) + ')</span>' : '') + '</div><div class="t">ID ' + c.id + '</div></div></div></td>' +
+      '<td>' + esc(c.telefono) + '</td>' +
+      '<td>' + fmtFecha(c.created_at) + '</td>' +
+      '<td><span class="badge ' + (c.baneado ? 'banned' : 'ok') + '">' + (c.baneado ? 'Baneado' : 'Activo') + '</span></td>' +
+    '</tr>';
+  }).join("");
+
+  $("tabla-clientes").querySelectorAll("[data-cliente]").forEach(function (tr) {
+    tr.addEventListener("click", function () { abrirClienteModal(Number(tr.getAttribute("data-cliente"))); });
+  });
+}
+
+function abrirClienteModal(id) {
+  var c = clientes.find(function (x) { return x.id === id; });
+  if (!c) return;
+  clienteAbierto = c;
+
+  var inicial = (c.nombre || "?").charAt(0).toUpperCase();
+  var avatar = c.foto_url
+    ? '<img src="' + esc(c.foto_url) + '" alt="">'
+    : inicial;
+
+  $("cli-hero").innerHTML =
+    '<div class="cli-avatar-big">' + avatar + '</div>' +
+    '<h3>' + esc(c.nombre) + '</h3>' +
+    (c.apodo ? '<div class="apodo">@' + esc(c.apodo) + '</div>' : '') +
+    '<span class="badge">' + (c.baneado ? 'Baneado' : 'Activo') + '</span>';
+
+  $("cli-body").innerHTML =
+    '<div class="info-row"><span class="k">ID</span><span class="v">' + c.id + '</span></div>' +
+    '<div class="info-row"><span class="k">Teléfono</span><span class="v">' + esc(c.telefono) + '</span></div>' +
+    '<div class="info-row"><span class="k">Registro</span><span class="v">' + fmtFecha(c.created_at) + '</span></div>' +
+    '<div class="info-row"><span class="k">Última actualización</span><span class="v">' + fmtFecha(c.updated_at) + '</span></div>' +
+    '<div class="modal-actions-grid">' +
+      '<button class="primary full" data-action="editar">✏️ Editar datos</button>' +
+      (c.baneado
+        ? '<button class="success full" data-action="unban">✓ Desbanear cliente</button>'
+        : '<button class="danger full" data-action="ban">🚫 Banear cliente</button>') +
+      '<button class="danger full" data-action="delete">🗑️ Eliminar cliente</button>' +
+    '</div>';
+
+  $("cli-body").querySelectorAll("[data-action]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var action = btn.getAttribute("data-action");
+      if (action === "editar") abrirEditarCliente(c.id);
+      if (action === "ban") cambiarBaneo(c.id, true);
+      if (action === "unban") cambiarBaneo(c.id, false);
+      if (action === "delete") eliminarCliente(c.id);
+    });
+  });
+
+  $("modal-cliente").classList.add("show");
+}
+
+function cambiarBaneo(id, banear) {
+  if (!confirm(banear ? "¿Banear a este cliente?" : "¿Desbanear a este cliente?")) return;
+  api("/admin/cliente/" + id + "/banear", {
+    method: "PUT",
+    body: JSON.stringify({ baneado: banear }),
+  }).then(function () {
+    toast(banear ? "Cliente baneado" : "Cliente desbaneado", "success");
+    cerrarTodosModales();
+    cargarClientes();
+  }).catch(function (e) { toast(e.message, "error"); });
+}
+
+function eliminarCliente(id) {
+  var c = clientes.find(function (x) { return x.id === id; });
+  if (!c) return;
+  if (!confirm("¿ELIMINAR a \"" + c.nombre + "\"?\n\nSe borrarán también sus reacciones, favoritos y comentarios.\n\nEsta acción NO se puede deshacer.")) return;
+  api("/admin/cliente/" + id, { method: "DELETE" })
+    .then(function () {
+      toast("Cliente eliminado", "success");
+      cerrarTodosModales();
+      cargarClientes();
+    }).catch(function (e) { toast(e.message, "error"); });
+}
+
+function abrirEditarCliente(id) {
+  var c = clientes.find(function (x) { return x.id === id; });
+  if (!c) return;
+  editandoId = id;
+  $("edit-nombre").value = c.nombre || "";
+  $("edit-apodo").value = c.apodo || "";
+  $("edit-telefono").value = c.telefono || "";
+  cerrarTodosModales();
+  $("modal-editar").classList.add("show");
+}
+$("edit-cancel").addEventListener("click", function () {
+  $("modal-editar").classList.remove("show");
+  editandoId = null;
+});
+$("edit-save").addEventListener("click", function () {
+  if (!editandoId) return;
+  var payload = {
+    nombre: $("edit-nombre").value.trim(),
+    apodo: $("edit-apodo").value.trim() || null,
+    telefono: $("edit-telefono").value.trim(),
+  };
+  if (!payload.nombre || !payload.telefono) { toast("Nombre y teléfono obligatorios", "error"); return; }
+  api("/admin/cliente/" + editandoId, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  }).then(function () {
+    toast("Cliente actualizado", "success");
+    $("modal-editar").classList.remove("show");
+    editandoId = null;
+    cargarClientes();
+  }).catch(function (e) { toast(e.message, "error"); });
+});
+
+$("filtro-clientes").addEventListener("input", renderClientes);
+$("filtro-estado").addEventListener("change", renderClientes);
+
+/* ============================================================
+   PRODUCTOS
+   ============================================================ */
+function cargarProductos() {
+  $("tabla-productos").innerHTML = '<tr class="no-click"><td colspan="5" class="loading">Cargando…</td></tr>';
+  api("/admin/productos").then(function (arr) {
+    productos = arr || [];
+    renderProductos();
+  }).catch(function (e) {
+    $("tabla-productos").innerHTML = '<tr class="no-click"><td colspan="5" class="empty" style="color:var(--red)">' + esc(e.message) + '</td></tr>';
+  });
+}
+
+function renderProductos() {
+  var q = ($("filtro-productos").value || "").toLowerCase().trim();
+  var filtrados = productos.filter(function (p) {
+    if (!q) return true;
+    return (p.nombre || "").toLowerCase().indexOf(q) !== -1;
+  });
+
+  if (!filtrados.length) {
+    $("tabla-productos").innerHTML = '<tr class="no-click"><td colspan="5" class="empty">No hay productos</td></tr>';
+    return;
+  }
+
+  $("tabla-productos").innerHTML = filtrados.map(function (p) {
+    var img = p.foto_principal ? '<img src="' + esc(p.foto_principal) + '" alt="">' : '📦';
+    return '<tr data-producto="' + p.id + '">' +
+      '<td><div class="user-cell"><div class="thumb-mini">' + img + '</div><div class="meta"><div class="n">' + esc(p.nombre) + '</div><div class="t">ID ' + p.id + '</div></div></div></td>' +
+      '<td>' + p.precio + ' <span style="color:var(--muted);font-size:.75rem">' + esc(p.moneda_sigla || '') + '</span></td>' +
+      '<td>' + (p.total_reacciones || 0) + '</td>' +
+      '<td>' + (p.total_favoritos || 0) + '</td>' +
+      '<td>' + (p.total_visitas || 0) + '</td>' +
+    '</tr>';
+  }).join("");
+
+  $("tabla-productos").querySelectorAll("[data-producto]").forEach(function (tr) {
+    tr.addEventListener("click", function () { abrirProductoModal(Number(tr.getAttribute("data-producto"))); });
+  });
+}
+
+function abrirProductoModal(id) {
+  var p = productos.find(function (x) { return x.id === id; });
+  if (!p) return;
+  productoAbierto = p;
+
+  // Cargar detalle + estadísticas del producto
+  api("/admin/producto/" + id + "/stats").then(function (detalle) {
+    productoAbierto = Object.assign({}, p, detalle);
+
+    var img = p.foto_principal
+      ? '<img src="' + esc(p.foto_principal) + '" alt="">'
+      : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--muted)">📦</div>';
+    $("prod-img").innerHTML = img;
+
+    var reacciones = detalle.reacciones || {};
+    var reacGrid = TIPOS_REACCION.map(function (t) {
+      var count = reacciones[t.id] || 0;
+      return '<button class="reac-tile' + (count > 0 ? ' activo' : '') + '" data-reac="' + t.id + '">' +
+        '<span class="e">' + t.emoji + '</span>' +
+        '<span class="c">' + count + '</span>' +
+        '<span class="t">' + t.txt + '</span>' +
+      '</button>';
+    }).join("");
+
+    $("prod-body").innerHTML =
+      '<h3>' + esc(p.nombre) + '</h3>' +
+      '<div class="price">' + p.precio + '<span class="s">' + esc(p.moneda_sigla || '') + '</span></div>' +
+      (p.descripcion ? '<div style="font-size:.85rem;color:var(--muted);line-height:1.5">' + esc(p.descripcion) + '</div>' : '') +
+      '<div class="prod-stats-grid">' +
+        '<div class="prod-stat"><div class="n">' + (detalle.total_visitas || 0) + '</div><div class="l">Visitas</div></div>' +
+        '<div class="prod-stat"><div class="n">' + (detalle.total_favoritos || 0) + '</div><div class="l">Favoritos</div></div>' +
+        '<div class="prod-stat"><div class="n">' + (detalle.total_reacciones || 0) + '</div><div class="l">Reacciones</div></div>' +
+      '</div>' +
+      (detalle.evaluacion != null
+        ? '<div class="info-row"><span class="k">Evaluación</span><span class="v">' + detalle.evaluacion.toFixed(1) + ' / 10</span></div>'
+        : '') +
+      '<div class="reacciones-title">Reacciones (toca para ver quién reaccionó)</div>' +
+      '<div class="reacciones-grid">' + reacGrid + '</div>';
+
+    $("prod-body").querySelectorAll("[data-reac]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        verUsuariosReaccion(id, btn.getAttribute("data-reac"));
+      });
+    });
+
+    $("modal-producto").classList.add("show");
+  }).catch(function (e) {
+    toast(e.message, "error");
+  });
+}
+
+function verUsuariosReaccion(productoId, tipo) {
+  var t = TIPOS_REACCION.find(function (x) { return x.id === tipo; });
+  api("/admin/producto/" + productoId + "/reacciones/" + tipo).then(function (arr) {
+    var html = '<h3><span class="emoji">' + (t ? t.emoji : '') + '</span> ' + (t ? t.txt : tipo) + ' <span style="color:var(--muted);font-weight:400;font-size:.85rem">(' + arr.length + ')</span></h3>';
+    if (!arr.length) {
+      html += '<div class="empty">Nadie ha reaccionado así todavía</div>';
+    } else {
+      html += '<div class="reac-users-list">';
+      arr.forEach(function (u) {
+        var inicial = (u.nombre || "?").charAt(0).toUpperCase();
+        var avatar = u.foto_url ? '<img src="' + esc(u.foto_url) + '" alt="">' : inicial;
+        html += '<div class="reac-user-row">' +
+          '<div class="avatar-mini">' + avatar + '</div>' +
+          '<div class="meta"><div class="n">' + esc(u.nombre) + (u.apodo ? ' <span style="color:var(--muted);font-weight:400">(' + esc(u.apodo) + ')</span>' : '') + '</div><div class="t">' + esc(u.telefono) + '</div></div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+    $("reac-users-body").innerHTML = html;
+    $("modal-reacciones").classList.add("show");
+  }).catch(function (e) {
+    toast(e.message, "error");
+  });
+}
+
+$("filtro-productos").addEventListener("input", renderProductos);
+
+/* ============================================================
+   COMENTARIOS
+   ============================================================ */
+function cargarComentarios() {
+  $("tabla-comentarios").innerHTML = '<tr class="no-click"><td colspan="4" class="loading">Cargando…</td></tr>';
+  api("/admin/comentarios").then(function (arr) {
+    comentarios = arr || [];
+    renderComentariosAdmin();
+  }).catch(function (e) {
+    $("tabla-comentarios").innerHTML = '<tr class="no-click"><td colspan="4" class="empty" style="color:var(--red)">' + esc(e.message) + '</td></tr>';
+  });
+}
+
+function renderComentariosAdmin() {
+  if (!comentarios.length) {
+    $("tabla-comentarios").innerHTML = '<tr class="no-click"><td colspan="4" class="empty">No hay comentarios</td></tr>';
+    return;
+  }
+  $("tabla-comentarios").innerHTML = comentarios.map(function (c) {
+    var inicial = (c.autor_nombre || "?").charAt(0).toUpperCase();
+    var avatar = c.autor_foto ? '<img src="' + esc(c.autor_foto) + '" alt="">' : inicial;
+    return '<tr class="no-click">' +
+      '<td><div class="user-cell"><div class="avatar-mini">' + avatar + '</div><div class="meta"><div class="n">' + esc(c.autor_apodo || c.autor_nombre) + '</div><div class="t">ID ' + c.cliente_id + '</div></div></div></td>' +
+      '<td style="max-width:320px;overflow-wrap:anywhere">' + esc(c.texto) + '</td>' +
+      '<td>' + fmtFecha(c.created_at) + '</td>' +
+      '<td><div class="actions">' +
+        '<button class="btn-sm" data-edit-comment="' + c.id + '">✏️ Editar</button>' +
+        '<button class="btn-sm danger" data-del-comment="' + c.id + '">🗑️</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join("");
+
+  $("tabla-comentarios").querySelectorAll("[data-edit-comment]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); editarComentario(Number(btn.getAttribute("data-edit-comment"))); });
+  });
+  $("tabla-comentarios").querySelectorAll("[data-del-comment]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); eliminarComentario(Number(btn.getAttribute("data-del-comment"))); });
+  });
+}
+
+function editarComentario(id) {
+  var c = comentarios.find(function (x) { return x.id === id; });
+  if (!c) return;
+  var nuevo = prompt("Edita el comentario:", c.texto);
+  if (nuevo === null) return;
+  nuevo = nuevo.trim();
+  if (!nuevo) { toast("No puede estar vacío", "error"); return; }
+  if (nuevo.length > 280) { toast("Máx 280 caracteres", "error"); return; }
+  api("/admin/comentario/" + id, {
+    method: "PUT",
+    body: JSON.stringify({ texto: nuevo }),
+  }).then(function () {
+    toast("Comentario actualizado", "success");
+    cargarComentarios();
+  }).catch(function (e) { toast(e.message, "error"); });
+}
+
+function eliminarComentario(id) {
+  if (!confirm("¿Eliminar este comentario?")) return;
+  api("/admin/comentario/" + id, { method: "DELETE" })
+    .then(function () {
+      toast("Comentario eliminado", "success");
+      cargarComentarios();
+    }).catch(function (e) { toast(e.message, "error"); });
+}
+
+/* ============================================================
+   INICIO
+   ============================================================ */
+cargarDashboard();
+</script>
+</body>
+</html>
